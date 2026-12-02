@@ -225,4 +225,196 @@ def submit_customer_review():
     payload = request.get_json(silent=True) or request.form
     author = str(payload.get("author", "")).strip() or "Xaridor"
     location = str(payload.get("location", "")).strip()
-    product_name = str
+    product_name = str(payload.get("product_name", "")).strip()
+    comment = str(payload.get("comment", "")).strip()
+    purchased_items = payload.get("purchased_items", [])
+
+    try:
+        rating = max(1, min(5, int(payload.get("rating", 5) or 5)))
+    except (ValueError, TypeError):
+        rating = 5
+
+    if not comment:
+        return jsonify({"ok": False, "error": "Izoh matnini kiriting!"}), 400
+
+    if not product_name and isinstance(purchased_items, list) and purchased_items:
+        names = [str(x.get("name", "")).strip() for x in purchased_items if isinstance(x, dict) and x.get("name")]
+        if names:
+            product_name = ", ".join(dict.fromkeys(names))
+
+    db = load_db()
+    new_rid = max([r["id"] for r in db["reviews"]], default=0) + 1
+    db["reviews"].append({
+        "id": new_rid,
+        "author": author,
+        "location": location,
+        "product_name": product_name,
+        "rating": rating,
+        "comment": comment,
+        "approved": False,
+    })
+    save_db(db)
+    return jsonify({
+        "ok": True,
+        "message": "Izohingiz yuborildi! Admin tasdiqlagach saytda ko‘rinadi.",
+    })
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("admin_logged_in"):
+        return redirect(url_for("admin"))
+
+    error = None
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+        if username in ADMINS and ADMINS[username] == password:
+            session["admin_logged_in"] = True
+            session["admin_user"] = username
+            return redirect(url_for("admin"))
+        error = "Login yoki parol noto‘g‘ri!"
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.pop("admin_logged_in", None)
+    session.pop("admin_user", None)
+    return redirect(url_for("login"))
+
+
+@app.route("/admin", methods=["GET", "POST"])
+@admin_required
+def admin():
+    db = load_db()
+    msg = None
+
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        if action == "save_settings":
+            db["settings"]["site_title"] = request.form.get("site_title", "").strip()
+            db["settings"]["site_subtitle"] = request.form.get("site_subtitle", "").strip()
+            db["settings"]["badge1"] = request.form.get("badge1", "").strip()
+            db["settings"]["badge2"] = request.form.get("badge2", "").strip()
+            db["settings"]["card_number"] = request.form.get("card_number", "").strip()
+            db["settings"]["card_owner"] = request.form.get("card_owner", "").strip()
+            db["settings"]["tg_username"] = request.form.get("tg_username", "").strip().lstrip("@")
+            db["settings"]["phone"] = request.form.get("phone", "").strip()
+            db["settings"]["phone_display"] = request.form.get("phone_display", "").strip()
+            save_db(db)
+            msg = "Sayt sozlamalari saqlandi!"
+
+        elif action == "add_product":
+            new_id = max([p["id"] for p in db["products"]], default=0) + 1
+            price = int(request.form.get("price", 0) or 0)
+            discount = int(request.form.get("discount_percent", 0) or 0)
+            old_price = int(request.form.get("old_price", 0) or 0)
+
+            if discount > 0 and old_price == 0:
+                old_price = price
+                price = max(0, int(round(price * (100 - discount) / 100)))
+            elif old_price > price and discount == 0:
+                discount = int(round((old_price - price) * 100 / old_price))
+
+            features = [x.strip() for x in request.form.get("features", "").splitlines() if x.strip()]
+            variants = [x.strip() for x in request.form.get("variants", "").split(",") if x.strip()]
+            db["products"].append({
+                "id": new_id,
+                "name": request.form.get("name", "").strip(),
+                "price": price,
+                "old_price": old_price,
+                "discount_percent": discount,
+                "image": request.form.get("image", "").strip(),
+                "video_url": request.form.get("video_url", "").strip(),
+                "features": features,
+                "details_title": request.form.get("details_title", "").strip(),
+                "details": request.form.get("details", "").strip(),
+                "variants": variants or ["Standart"],
+            })
+            save_db(db)
+            msg = "Yangi mahsulot qo‘shildi!"
+
+        elif action == "edit_product":
+            pid = int(request.form.get("pid", 0))
+            for p in db["products"]:
+                if p["id"] == pid:
+                    price = int(request.form.get("price", p["price"]) or 0)
+                    discount = int(request.form.get("discount_percent", 0) or 0)
+                    old_price = int(request.form.get("old_price", 0) or 0)
+
+                    if discount > 0 and old_price <= price:
+                        old_price = max(old_price, price)
+                        price = max(0, int(round(old_price * (100 - discount) / 100)))
+                    elif old_price > price and discount == 0:
+                        discount = int(round((old_price - price) * 100 / old_price))
+
+                    p["name"] = request.form.get("name", p["name"]).strip()
+                    p["price"] = price
+                    p["old_price"] = old_price
+                    p["discount_percent"] = discount
+                    p["image"] = request.form.get("image", p["image"]).strip()
+                    p["video_url"] = request.form.get("video_url", p.get("video_url", "")).strip()
+                    p["features"] = [x.strip() for x in request.form.get("features", "").splitlines() if x.strip()]
+                    p["details_title"] = request.form.get("details_title", "").strip()
+                    p["details"] = request.form.get("details", "").strip()
+                    variants = [x.strip() for x in request.form.get("variants", "").split(",") if x.strip()]
+                    p["variants"] = variants or ["Standart"]
+                    break
+            save_db(db)
+            msg = "Mahsulot yangilandi!"
+
+        elif action == "delete_product":
+            pid = int(request.form.get("pid", 0))
+            db["products"] = [p for p in db["products"] if p["id"] != pid]
+            save_db(db)
+            msg = "Mahsulot o‘chirildi!"
+
+        elif action == "add_review":
+            new_rid = max([r["id"] for r in db["reviews"]], default=0) + 1
+            rating = max(1, min(5, int(request.form.get("rating", 5) or 5)))
+            db["reviews"].append({
+                "id": new_rid,
+                "author": request.form.get("author", "").strip() or "Mijoz",
+                "location": request.form.get("location", "").strip(),
+                "product_name": request.form.get("product_name", "").strip(),
+                "rating": rating,
+                "comment": request.form.get("comment", "").strip(),
+                "approved": True,
+            })
+            save_db(db)
+            msg = "Mijoz fikri qo‘shildi!"
+
+        elif action == "edit_review":
+            rid = int(request.form.get("rid", 0))
+            for r in db["reviews"]:
+                if r["id"] == rid:
+                    r["author"] = request.form.get("author", r["author"]).strip() or "Mijoz"
+                    r["location"] = request.form.get("location", "").strip()
+                    r["product_name"] = request.form.get("product_name", "").strip()
+                    r["rating"] = max(1, min(5, int(request.form.get("rating", r.get("rating", 5)) or 5)))
+                    r["comment"] = request.form.get("comment", "").strip()
+                    r["approved"] = request.form.get("approved") == "on"
+                    break
+            save_db(db)
+            msg = "Mijoz fikri yangilandi!"
+
+        elif action == "delete_review":
+            rid = int(request.form.get("rid", 0))
+            db["reviews"] = [r for r in db["reviews"] if r["id"] != rid]
+            save_db(db)
+            msg = "Mijoz fikri o‘chirildi!"
+
+    return render_template(
+        "admin.html",
+        settings=db["settings"],
+        products=db["products"],
+        reviews=db["reviews"],
+        msg=msg,
+        admin_user=session.get("admin_user", "admin"),
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=5000)
