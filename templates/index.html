@@ -62,6 +62,14 @@
     .price { font-size: 17px; font-weight: 800; color: var(--green); white-space: nowrap; }
     .features { list-style: none; margin: 10px 0 12px; font-size: 13px; color: #3a332e; }
     .features li { margin-bottom: 5px; }
+    .video-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; text-decoration: none;
+      background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 55%, #fcb045 100%);
+      color: #fff; padding: 9px 12px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(225, 48, 108, 0.22);
+    }
     .details-toggle {
       background: #f8f5ee; border: 1px dashed var(--accent); color: var(--primary);
       width: 100%; padding: 8px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 12px;
@@ -123,6 +131,7 @@
 
 <div class="container">
   {% for p in products %}
+  {% set p_video = p.video_url or p.instagram_url or p.test_video %}
   <div class="card">
     {% if p.discount_percent and p.discount_percent > 0 %}
       <div class="discount-tag">-{{ p.discount_percent }}% CHEGIRMA</div>
@@ -160,6 +169,12 @@
         <li>✅ {{ f }}</li>
         {% endfor %}
       </ul>
+
+      {% if p_video %}
+        <a class="video-btn" href="{{ p_video }}" target="_blank" rel="noopener noreferrer">
+          🎬 Test videoni ko‘rish (Instagram)
+        </a>
+      {% endif %}
 
       {% if p.details %}
       <button class="details-toggle" onclick="toggleDetails('d-{{ p.id }}')">{{ p.details_title or "Batafsil ma’lumot" }}</button>
