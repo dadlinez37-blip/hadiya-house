@@ -71,6 +71,8 @@
         <div><label>Nomi</label><input type="text" name="name" required /></div>
         <div><label>Rasm manzili (masalan: /static/mahsi.jpg)</label><input type="text" name="image" placeholder="/static/rasm.jpg" /></div>
       </div>
+      <label>Instagram test video havolasi (ixtiyoriy)</label>
+      <input type="url" name="video_url" placeholder="https://www.instagram.com/reel/..." />
       <div class="grid3">
         <div><label>Narxi (so‘m)</label><input type="number" name="price" required /></div>
         <div><label>Eski narx (ixtiyoriy)</label><input type="number" name="old_price" value="0" /></div>
@@ -99,6 +101,8 @@
           <div><label>Nomi</label><input type="text" name="name" value="{{ p.name }}" /></div>
           <div><label>Rasm manzili</label><input type="text" name="image" value="{{ p.image }}" /></div>
         </div>
+        <label>Instagram test video havolasi</label>
+        <input type="url" name="video_url" value="{{ p.video_url or p.instagram_url or '' }}" placeholder="https://www.instagram.com/reel/..." />
         <div class="grid3">
           <div><label>Narxi (so‘m)</label><input type="number" name="price" value="{{ p.price }}" /></div>
           <div><label>Eski narx</label><input type="number" name="old_price" value="{{ p.old_price or 0 }}" /></div>
