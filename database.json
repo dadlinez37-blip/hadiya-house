@@ -2,8 +2,11 @@
   "settings": {
     "site_title": "HADIYA HOUSE",
     "site_subtitle": "Original mahsi va aqlli elektron tasbehlar do‘koni",
+    "site_subtitle_ru": "Магазин оригинальных махси и умных электронных тасбихов",
     "badge1": "🚕 Toshkent: Yandex (1 soatda)",
+    "badge1_ru": "🚕 Ташкент: Яндекс (за 1 час)",
     "badge2": "📦 Viloyatlar: BTS pochta",
+    "badge2_ru": "📦 Регионы: почта BTS",
     "card_number": "8600 1404 1551 2506",
     "card_owner": "Karimov Ibrohim",
     "tg_username": "hadiyahouseadmin",
@@ -14,16 +17,32 @@
     {
       "id": 1,
       "name": "Eshell Mahsisi",
+      "name_ru": "Кожаные махси Eshell",
       "price": 380000,
+      "old_price": 0,
+      "discount_percent": 0,
       "image": "/static/eshell-mahsisi.jpg",
+      "video_url": "",
       "features": [
         "100% tabiiy charm — oyoqni terlatmaydi va issiq saqlaydi",
         "Suv o‘tkazmaydi, qishda muzlatmaydi",
         "Mas'h tortishning barcha 7 shartiga javob beradi"
       ],
+      "features_ru": [
+        "100% натуральная кожа — ноги не потеют и остаются в тепле",
+        "Не пропускают воду и не промерзают зимой",
+        "Соответствуют всем 7 условиям протирания (масха)"
+      ],
       "details_title": "📋 Mas'h tortishning 7 sharti (Batafsil)",
+      "details_title_ru": "📋 7 условий масха (Подробнее)",
       "details": "1. To‘piqni to‘liq yopadi.<br>2. Suv o‘tkazmaydi.<br>3. Bog‘ichsiz o‘zi tik turadi.<br>4. Qalin va mustahkam (6–8 km piyoda yurganda yirtilmaydi).<br>5. Tashqarisidan ichi ko‘rinmaydi.<br>6. Yirtig‘i yo‘q.<br>7. Old qismida mas'h tortishga yetarli yuza mavjud.",
+      "details_ru": "1. Полностью закрывают щиколотку.<br>2. Не пропускают воду.<br>3. Самостоятельно держат форму без шнурков.<br>4. Плотные и прочные (выдерживают 6–8 км пешей ходьбы).<br>5. Не просвечивают снаружи.<br>6. Без разрывов и повреждений.<br>7. В передней части достаточно места для масха.",
       "variants": [
+        "S (36–39)",
+        "M (39–42)",
+        "L (43–46)"
+      ],
+      "variants_ru": [
         "S (36–39)",
         "M (39–42)",
         "L (43–46)"
@@ -32,15 +51,26 @@
     {
       "id": 2,
       "name": "Uzukli Elektron Tasbeh",
+      "name_ru": "Умный электронный тасбих-кольцо",
       "price": 350000,
+      "old_price": 0,
+      "discount_percent": 0,
       "image": "/static/uzukli-elektron-tasbeh.png",
+      "video_url": "",
       "features": [
         "Zikr sonini aniq hisoblaydi, vibratsiya bilan eslatadi",
         "Barmoqda yengil va bejirim turadi",
         "Ota-ona va yaqinlar uchun tayyor sovg‘abop qutida"
       ],
+      "features_ru": [
+        "Точно считает количество зикров и напоминает вибрацией",
+        "Лёгкий и аккуратно сидит на пальце",
+        "В готовой подарочной коробке для родителей и близких"
+      ],
       "details_title": "✨ Qo‘shimcha qulayliklar (Batafsil)",
+      "details_title_ru": "✨ Дополнительные удобства (Подробнее)",
       "details": "- Raqamli displey va zaryadlovchi keys.<br>- Suv tomchilariga chidamli korpus.<br>- Qora (klassik) va Rose Gold (nafis) ranglar mavjud.",
+      "details_ru": "- Цифровой дисплей и зарядный кейс.<br>- Влагозащищённый корпус от брызг.<br>- Доступны цвета: Чёрный (классика) и Rose Gold (нежный).",
       "variants": [
         "Qora — 19",
         "Qora — 20",
@@ -50,7 +80,43 @@
         "Rose Gold — 17",
         "Rose Gold — 18",
         "Rose Gold — 19"
+      ],
+      "variants_ru": [
+        "Чёрный — 19",
+        "Чёрный — 20",
+        "Чёрный — 21",
+        "Чёрный — 22",
+        "Чёрный — 23",
+        "Rose Gold — 17",
+        "Rose Gold — 18",
+        "Rose Gold — 19"
       ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "author": "Azizbek Karimov",
+      "location": "Toshkent",
+      "location_ru": "Ташкент",
+      "product_name": "Eshell Mahsisi",
+      "product_name_ru": "Кожаные махси Eshell",
+      "rating": 5,
+      "comment": "Sifati juda zo‘r ekan, oyoqni issiq va qulay tutadi. 1 soatda yetkazib berishdi.",
+      "comment_ru": "Качество отличное, ноги в тепле и комфорте. Доставили за 1 час.",
+      "approved": true
+    },
+    {
+      "id": 2,
+      "author": "Madina Rasulova",
+      "location": "Samarqand",
+      "location_ru": "Самарканд",
+      "product_name": "Uzukli Elektron Tasbeh",
+      "product_name_ru": "Умный электронный тасбих-кольцо",
+      "rating": 5,
+      "comment": "Barmoqqa juda qulay o‘tiradi, ekrani tiniq ko‘rinadi. Sovg‘aga ham zo‘r tanlov.",
+      "comment_ru": "Очень удобно сидит на пальце, экран чёткий. Отличный вариант для подарка.",
+      "approved": true
     }
   ]
 }
