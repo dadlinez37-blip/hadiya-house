@@ -146,6 +146,9 @@
       padding: 10px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
     .review-status { font-size: 12.5px; margin-top: 8px; font-weight: 600; }
+    .lang-ru { display: none; }
+    html[lang="ru"] .lang-uz { display: none !important; }
+    html[lang="ru"] .lang-ru { display: revert !important; }
   </style>
 </head>
 <body>
@@ -166,10 +169,19 @@
     </div>
   </div>
   <h1>{{ settings.site_title }}</h1>
-  <p>{{ settings.site_subtitle }}</p>
+  <p>
+    <span class="lang-uz">{{ settings.site_subtitle }}</span>
+    <span class="lang-ru">{{ settings.site_subtitle_ru or settings.site_subtitle }}</span>
+  </p>
   <div class="badges">
-    <span class="badge">{{ settings.badge1 }}</span>
-    <span class="badge">{{ settings.badge2 }}</span>
+    <span class="badge">
+      <span class="lang-uz">{{ settings.badge1 }}</span>
+      <span class="lang-ru">{{ settings.badge1_ru or settings.badge1 }}</span>
+    </span>
+    <span class="badge">
+      <span class="lang-uz">{{ settings.badge2 }}</span>
+      <span class="lang-ru">{{ settings.badge2_ru or settings.badge2 }}</span>
+    </span>
   </div>
 </header>
 
@@ -186,20 +198,29 @@
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
       <div class="no-img-box" style="display:none;">
         <span>🛍️</span>
-        <strong>{{ p.name }}</strong>
+        <strong>
+          <span class="lang-uz">{{ p.name }}</span>
+          <span class="lang-ru">{{ p.name_ru or p.name }}</span>
+        </strong>
         <small data-i18n="no_img">Rasmni static papkasiga qo‘ying</small>
       </div>
     {% else %}
       <div class="no-img-box">
         <span>🛍️</span>
-        <strong>{{ p.name }}</strong>
+        <strong>
+          <span class="lang-uz">{{ p.name }}</span>
+          <span class="lang-ru">{{ p.name_ru or p.name }}</span>
+        </strong>
         <small data-i18n="img_missing">Rasm kiritilmagan</small>
       </div>
     {% endif %}
 
     <div class="card-body">
       <div class="title-row">
-        <h2>{{ p.name }}</h2>
+        <h2>
+          <span class="lang-uz">{{ p.name }}</span>
+          <span class="lang-ru">{{ p.name_ru or p.name }}</span>
+        </h2>
         <div class="price-wrap">
           {% if p.old_price and p.old_price > p.price %}
             <span class="old-price"><span class="num-fmt">{{ p.old_price }}</span> <span class="curr-unit">so‘m</span></span>
@@ -208,8 +229,13 @@
         </div>
       </div>
 
-      <ul class="features">
+      <ul class="features lang-uz">
         {% for f in p.features %}
+        <li>✅ {{ f }}</li>
+        {% endfor %}
+      </ul>
+      <ul class="features lang-ru">
+        {% for f in (p.features_ru or p.features) %}
         <li>✅ {{ f }}</li>
         {% endfor %}
       </ul>
@@ -221,18 +247,33 @@
       {% endif %}
 
       {% if p.details %}
-      <button class="details-toggle" onclick="toggleDetails('d-{{ p.id }}')">{{ p.details_title or "Batafsil ma’lumot" }}</button>
-      <div class="details-box" id="d-{{ p.id }}">{{ p.details | safe }}</div>
+      <button class="details-toggle lang-uz" onclick="toggleDetails('d-uz-{{ p.id }}')">{{ p.details_title or "Batafsil ma’lumot" }}</button>
+      <div class="details-box lang-uz" id="d-uz-{{ p.id }}">{{ p.details | safe }}</div>
+
+      <button class="details-toggle lang-ru" onclick="toggleDetails('d-ru-{{ p.id }}')">{{ p.details_title_ru or p.details_title or "Подробнее" }}</button>
+      <div class="details-box lang-ru" id="d-ru-{{ p.id }}">{{ (p.details_ru or p.details) | safe }}</div>
       {% endif %}
 
       <span class="option-label" data-i18n="select_variant">Variantni tanlang:</span>
-      <div class="options" data-pid="{{ p.id }}">
+      <div class="options lang-uz" data-pid="{{ p.id }}" data-lang="uz">
         {% for v in p.variants %}
-        <button class="opt-btn {% if loop.first %}active{% endif %}" onclick="selectOpt(this, '{{ p.id }}', '{{ v }}')">{{ v }}</button>
+        <button class="opt-btn {% if loop.first %}active{% endif %}" onclick="selectOpt(this, '{{ p.id }}', 'uz', '{{ v }}')">{{ v }}</button>
+        {% endfor %}
+      </div>
+      <div class="options lang-ru" data-pid="{{ p.id }}" data-lang="ru">
+        {% for v in (p.variants_ru or p.variants) %}
+        <button class="opt-btn {% if loop.first %}active{% endif %}" onclick="selectOpt(this, '{{ p.id }}', 'ru', '{{ v }}')">{{ v }}</button>
         {% endfor %}
       </div>
 
-      <button class="add-btn" onclick="addToCart('{{ p.id }}', '{{ p.name }}', '{{ p.price }}', '{{ p.discount_percent or 0 }}')" data-i18n="add_to_cart">+ Savatchaga qo‘shish</button>
+      <button class="add-btn"
+              data-pid="{{ p.id }}"
+              data-name-uz="{{ p.name }}"
+              data-name-ru="{{ p.name_ru or p.name }}"
+              data-price="{{ p.price }}"
+              data-discount="{{ p.discount_percent or 0 }}"
+              onclick="addToCartFromBtn(this)"
+              data-i18n="add_to_cart">+ Savatchaga qo‘shish</button>
     </div>
   </div>
   {% endfor %}
@@ -247,13 +288,19 @@
         <span class="review-stars">{{ "★" * (r.rating or 5) }}{{ "☆" * (5 - (r.rating or 5)) }}</span>
       </div>
       {% if r.location or r.product_name %}
-      <div class="review-meta">
+      <div class="review-meta lang-uz">
         {% if r.location %}📍 {{ r.location }}{% endif %}
         {% if r.location and r.product_name %} • {% endif %}
         {% if r.product_name %}🛍️ {{ r.product_name }}{% endif %}
       </div>
+      <div class="review-meta lang-ru">
+        {% if r.location_ru or r.location %}📍 {{ r.location_ru or r.location }}{% endif %}
+        {% if (r.location_ru or r.location) and (r.product_name_ru or r.product_name) %} • {% endif %}
+        {% if r.product_name_ru or r.product_name %}🛍️ {{ r.product_name_ru or r.product_name }}{% endif %}
+      </div>
       {% endif %}
-      <p class="review-text">{{ r.comment }}</p>
+      <p class="review-text lang-uz">{{ r.comment }}</p>
+      <p class="review-text lang-ru">{{ r.comment_ru or r.comment }}</p>
     </div>
     {% endfor %}
   </div>
@@ -391,6 +438,20 @@
     return formatNumberOnly(num) + " " + I18N[currentLang].curr_unit;
   }
 
+  const selected = { uz: {}, ru: {} };
+  document.querySelectorAll('.options').forEach(box => {
+    const firstBtn = box.querySelector('.opt-btn');
+    const langKey = box.dataset.lang || 'uz';
+    if (firstBtn) selected[langKey][box.dataset.pid] = firstBtn.textContent.trim();
+  });
+
+  let cart = [];
+  let purchasedItems = [];
+  let hasOrdered = false;
+  let selectedRating = 5;
+  const tgAdmin = "{{ settings.tg_username }}";
+  const rawCard = "{{ settings.card_number }}".replace(/\s+/g, '');
+
   function applyLang(lang) {
     currentLang = (lang === "ru") ? "ru" : "uz";
     localStorage.setItem("hadiya_lang", currentLang);
@@ -414,42 +475,29 @@
     renderCartList();
   }
 
-  function setLang(lang) {
-    applyLang(lang);
-  }
+  function setLang(lang) { applyLang(lang); }
 
   document.querySelectorAll(".num-fmt").forEach(el => {
     el.textContent = formatNumberOnly(el.textContent.trim());
   });
 
-  const selected = {};
-  document.querySelectorAll('.options').forEach(box => {
-    const firstBtn = box.querySelector('.opt-btn');
-    if (firstBtn) selected[box.dataset.pid] = firstBtn.textContent.trim();
-  });
-
-  let cart = [];
-  let purchasedItems = [];
-  let hasOrdered = false;
-  let selectedRating = 5;
-  const tgAdmin = "{{ settings.tg_username }}";
-  const rawCard = "{{ settings.card_number }}".replace(/\s+/g, '');
-
   function toggleDetails(id) { document.getElementById(id).classList.toggle('open'); }
 
-  function selectOpt(btn, pid, val) {
+  function selectOpt(btn, pid, langKey, val) {
     btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    selected[pid] = val;
+    selected[langKey][pid] = val;
   }
 
-  function addToCart(pid, name, price, discount) {
-    cart.push({
-      name,
-      price: Number(price || 0),
-      discount: Number(discount || 0),
-      variant: selected[pid] || 'Standart'
-    });
+  function addToCartFromBtn(btn) {
+    const pid = btn.dataset.pid;
+    const nameUz = btn.dataset.nameUz;
+    const nameRu = btn.dataset.nameRu || nameUz;
+    const price = Number(btn.dataset.price || 0);
+    const discount = Number(btn.dataset.discount || 0);
+    const variantUz = selected.uz[pid] || 'Standart';
+    const variantRu = selected.ru[pid] || variantUz;
+    cart.push({ nameUz, nameRu, price, discount, variantUz, variantRu });
     updateCartUI();
   }
 
@@ -487,9 +535,11 @@
     let total = 0;
     cart.forEach((item, idx) => {
       total += item.price;
+      const itemName = currentLang === "ru" ? item.nameRu : item.nameUz;
+      const itemVar = currentLang === "ru" ? item.variantRu : item.variantUz;
       const dText = item.discount > 0 ? ` (-${item.discount}%)` : "";
-      html += `<div class="cart-item"><div><strong>${item.name}</strong> (${item.variant})${dText}</div><div>${formatSum(item.price)} <button class="remove-item" onclick="removeFromCart(${idx})">✕</button></div></div>`;
-      msg += `${idx + 1}. ${item.name} — ${item.variant}${dText} (${formatSum(item.price)})\n`;
+      html += `<div class="cart-item"><div><strong>${itemName}</strong> (${itemVar})${dText}</div><div>${formatSum(item.price)} <button class="remove-item" onclick="removeFromCart(${idx})">✕</button></div></div>`;
+      msg += `${idx + 1}. ${itemName} — ${itemVar}${dText} (${formatSum(item.price)})\n`;
     });
     html += `<div style="text-align:right; font-weight:800; margin-top:8px; color:#1e7e48;">${dict.total_label}: ${formatSum(total)}</div>`;
     listEl.innerHTML = html;
@@ -500,7 +550,10 @@
   function unlockReviewAfterOrder() {
     if (!cart.length && !hasOrdered) return;
     if (cart.length) {
-      purchasedItems = cart.map(x => ({ name: x.name, variant: x.variant }));
+      purchasedItems = cart.map(x => ({
+        name: currentLang === "ru" ? x.nameRu : x.nameUz,
+        variant: currentLang === "ru" ? x.variantRu : x.variantUz,
+      }));
     }
     hasOrdered = true;
     document.getElementById('post-order-review').classList.add('show');
@@ -541,6 +594,7 @@
           rating: selectedRating,
           comment,
           purchased_items: purchasedItems,
+          lang: currentLang,
         }),
       });
       const data = await resp.json();
