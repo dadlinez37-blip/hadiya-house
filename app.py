@@ -53,6 +53,7 @@ INITIAL_DATA = {
             "old_price": 450000,
             "discount_percent": 15,
             "image": "/static/eshell-mahsisi.jpg",
+            "video_url": "",
             "features": [
                 "100% tabiiy charm – oyoqni terlatmaydi va issiq saqlaydi",
                 "Suv o‘tkazmaydi, qishda muzlatmaydi",
@@ -69,6 +70,7 @@ INITIAL_DATA = {
             "old_price": 240000,
             "discount_percent": 19,
             "image": "/static/aqlli-tasbeh.jpg",
+            "video_url": "",
             "features": [
                 "OLED ekran va barmoqqa taqiladigan qulay dizayn",
                 "Zikr sanash, vibratsiya va 99 Alloh ismlari funksiyasi",
@@ -122,6 +124,7 @@ def normalize_data(data):
         p.setdefault("details_title", "")
         p.setdefault("details", "")
         p.setdefault("image", "")
+        p.setdefault("video_url", "")
     return data
 
 
@@ -254,6 +257,7 @@ def admin():
                 "old_price": old_price,
                 "discount_percent": discount,
                 "image": request.form.get("image", "").strip(),
+                "video_url": request.form.get("video_url", "").strip(),
                 "features": features,
                 "details_title": request.form.get("details_title", "").strip(),
                 "details": request.form.get("details", "").strip(),
@@ -281,6 +285,7 @@ def admin():
                     p["old_price"] = old_price
                     p["discount_percent"] = discount
                     p["image"] = request.form.get("image", p["image"]).strip()
+                    p["video_url"] = request.form.get("video_url", p.get("video_url", "")).strip()
                     p["features"] = [x.strip() for x in request.form.get("features", "").splitlines() if x.strip()]
                     p["details_title"] = request.form.get("details_title", "").strip()
                     p["details"] = request.form.get("details", "").strip()
@@ -304,9 +309,6 @@ def admin():
         admin_user=session.get("admin_user", "admin"),
     )
 
-
-if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
