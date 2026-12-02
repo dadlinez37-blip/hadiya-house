@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" id="admin-html-root">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +10,9 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; background: #4b331f; color: #fff; padding: 14px 18px; border-radius: 14px; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
     .topbar a { color: #fff; text-decoration: none; background: rgba(255,255,255,0.18); padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; }
     .topbar .logout-btn { background: #c0392b; }
+    .lang-switch { display: inline-flex; background: rgba(0,0,0,0.22); border-radius: 10px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; color: #fff; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; opacity: 0.8; }
+    .lang-btn.active { background: #fff; color: #4b331f; opacity: 1; }
     .msg { background: #d4edda; color: #155724; padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-weight: 600; }
     .box { background: #fff; border: 1px solid #e5dec9; border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 3px 12px rgba(0,0,0,0.04); }
     h3 { margin: 0 0 12px; color: #5c4028; }
@@ -33,116 +36,120 @@
 <div class="wrap">
   <div class="topbar">
     <div><strong>HADIYA HOUSE — ADMIN</strong> <small style="opacity:0.85;">({{ admin_user }})</small></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <a href="/">← Saytni ko‘rish</a>
-      <a href="/logout" class="logout-btn">Chiqish</a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" id="adm-btn-uz" onclick="setAdminLang('uz')">UZ</button>
+        <button type="button" class="lang-btn" id="adm-btn-ru" onclick="setAdminLang('ru')">RU</button>
+      </div>
+      <a href="/" data-adm="view_site">← Saytni ko‘rish</a>
+      <a href="/logout" class="logout-btn" data-adm="logout">Chiqish</a>
     </div>
   </div>
 
   {% if msg %}<div class="msg">✅ {{ msg }}</div>{% endif %}
 
   <div class="box">
-    <h3>⚙️ Sayt va to‘lov sozlamalari</h3>
+    <h3 data-adm="sec_settings">⚙️ Sayt va to‘lov sozlamalari</h3>
     <form method="POST">
       <input type="hidden" name="action" value="save_settings" />
       <div class="grid2">
-        <div><label>Sayt nomi</label><input type="text" name="site_title" value="{{ settings.site_title }}" /></div>
-        <div><label>Karta raqami</label><input type="text" name="card_number" value="{{ settings.card_number }}" /></div>
+        <div><label data-adm="lbl_site_title">Sayt nomi</label><input type="text" name="site_title" value="{{ settings.site_title }}" /></div>
+        <div><label data-adm="lbl_card">Karta raqami</label><input type="text" name="card_number" value="{{ settings.card_number }}" /></div>
       </div>
-      <label>Qisqa tavsif</label>
+      <label data-adm="lbl_subtitle">Qisqa tavsif</label>
       <input type="text" name="site_subtitle" value="{{ settings.site_subtitle }}" />
       <div class="grid2">
         <div><label>Badge 1</label><input type="text" name="badge1" value="{{ settings.badge1 }}" /></div>
         <div><label>Badge 2</label><input type="text" name="badge2" value="{{ settings.badge2 }}" /></div>
       </div>
       <div class="grid2">
-        <div><label>Karta egasi</label><input type="text" name="card_owner" value="{{ settings.card_owner }}" /></div>
-        <div><label>Telegram username (@ siz)</label><input type="text" name="tg_username" value="{{ settings.tg_username }}" /></div>
+        <div><label data-adm="lbl_owner">Karta egasi</label><input type="text" name="card_owner" value="{{ settings.card_owner }}" /></div>
+        <div><label data-adm="lbl_tg">Telegram username (@ siz)</label><input type="text" name="tg_username" value="{{ settings.tg_username }}" /></div>
       </div>
       <div class="grid2">
-        <div><label>Telefon (tel: uchun)</label><input type="text" name="phone" value="{{ settings.phone }}" /></div>
-        <div><label>Telefon (ko‘rinadigan)</label><input type="text" name="phone_display" value="{{ settings.phone_display }}" /></div>
+        <div><label data-adm="lbl_phone_tel">Telefon (tel: uchun)</label><input type="text" name="phone" value="{{ settings.phone }}" /></div>
+        <div><label data-adm="lbl_phone_disp">Telefon (ko‘rinadigan)</label><input type="text" name="phone_display" value="{{ settings.phone_display }}" /></div>
       </div>
-      <button type="submit" class="btn">Sozlamalarni saqlash</button>
+      <button type="submit" class="btn" data-adm="btn_save_settings">Sozlamalarni saqlash</button>
     </form>
   </div>
 
   <div class="box">
-    <h3>➕ Yangi mahsulot qo‘shish</h3>
+    <h3 data-adm="sec_add_prod">➕ Yangi mahsulot qo‘shish</h3>
     <form method="POST">
       <input type="hidden" name="action" value="add_product" />
       <div class="grid2">
-        <div><label>Nomi</label><input type="text" name="name" required /></div>
-        <div><label>Rasm manzili (masalan: /static/mahsi.jpg)</label><input type="text" name="image" placeholder="/static/rasm.jpg" /></div>
+        <div><label data-adm="lbl_name">Nomi</label><input type="text" name="name" required /></div>
+        <div><label data-adm="lbl_img">Rasm manzili (masalan: /static/mahsi.jpg)</label><input type="text" name="image" placeholder="/static/rasm.jpg" /></div>
       </div>
-      <label>Instagram test video havolasi (ixtiyoriy)</label>
+      <label data-adm="lbl_video">Instagram test video havolasi (ixtiyoriy)</label>
       <input type="url" name="video_url" placeholder="https://www.instagram.com/reel/..." />
       <div class="grid3">
-        <div><label>Narxi (so‘m)</label><input type="number" name="price" required /></div>
-        <div><label>Eski narx (ixtiyoriy)</label><input type="number" name="old_price" value="0" /></div>
-        <div><label>Chegirma (%)</label><input type="number" name="discount_percent" value="0" min="0" max="95" /></div>
+        <div><label data-adm="lbl_price">Narxi (so‘m)</label><input type="number" name="price" required /></div>
+        <div><label data-adm="lbl_old_price">Eski narx (ixtiyoriy)</label><input type="number" name="old_price" value="0" /></div>
+        <div><label data-adm="lbl_disc">Chegirma (%)</label><input type="number" name="discount_percent" value="0" min="0" max="95" /></div>
       </div>
-      <label>Afzalliklar (har biri yangi qatordan)</label>
+      <label data-adm="lbl_features">Afzalliklar (har biri yangi qatordan)</label>
       <textarea name="features"></textarea>
-      <label>Variantlar (vergul bilan ajrating)</label>
+      <label data-adm="lbl_variants">Variantlar (vergul bilan ajrating)</label>
       <input type="text" name="variants" placeholder="38 razmer, 39 razmer, 40 razmer" />
-      <label>Batafsil ma’lumot sarlavhasi</label>
+      <label data-adm="lbl_det_title">Batafsil ma’lumot sarlavhasi</label>
       <input type="text" name="details_title" placeholder="Batafsil ma’lumot" />
-      <label>Batafsil matn (HTML &lt;br&gt; mumkin)</label>
+      <label data-adm="lbl_det_body">Batafsil matn (HTML &lt;br&gt; mumkin)</label>
       <textarea name="details"></textarea>
-      <button type="submit" class="btn btn-green">+ Qo‘shish</button>
+      <button type="submit" class="btn btn-green" data-adm="btn_add">+ Qo‘shish</button>
     </form>
   </div>
 
   <div class="box">
-    <h3>📦 Mavjud mahsulotlar ({{ products|length }} ta)</h3>
+    <h3>📦 <span data-adm="sec_products">Mavjud mahsulotlar</span> ({{ products|length }})</h3>
     {% for p in products %}
     <div class="prod-item">
       <form method="POST">
         <input type="hidden" name="action" value="edit_product" />
         <input type="hidden" name="pid" value="{{ p.id }}" />
         <div class="grid2">
-          <div><label>Nomi</label><input type="text" name="name" value="{{ p.name }}" /></div>
-          <div><label>Rasm manzili</label><input type="text" name="image" value="{{ p.image }}" /></div>
+          <div><label data-adm="lbl_name">Nomi</label><input type="text" name="name" value="{{ p.name }}" /></div>
+          <div><label data-adm="lbl_img">Rasm manzili</label><input type="text" name="image" value="{{ p.image }}" /></div>
         </div>
-        <label>Instagram test video havolasi</label>
+        <label data-adm="lbl_video">Instagram test video havolasi</label>
         <input type="url" name="video_url" value="{{ p.video_url or p.instagram_url or '' }}" placeholder="https://www.instagram.com/reel/..." />
         <div class="grid3">
-          <div><label>Narxi (so‘m)</label><input type="number" name="price" value="{{ p.price }}" /></div>
-          <div><label>Eski narx</label><input type="number" name="old_price" value="{{ p.old_price or 0 }}" /></div>
-          <div><label>Chegirma (%)</label><input type="number" name="discount_percent" value="{{ p.discount_percent or 0 }}" min="0" max="95" /></div>
+          <div><label data-adm="lbl_price">Narxi (so‘m)</label><input type="number" name="price" value="{{ p.price }}" /></div>
+          <div><label data-adm="lbl_old_price">Eski narx</label><input type="number" name="old_price" value="{{ p.old_price or 0 }}" /></div>
+          <div><label data-adm="lbl_disc">Chegirma (%)</label><input type="number" name="discount_percent" value="{{ p.discount_percent or 0 }}" min="0" max="95" /></div>
         </div>
-        <label>Afzalliklar (har qatorda bittadan)</label>
+        <label data-adm="lbl_features">Afzalliklar (har qatorda bittadan)</label>
         <textarea name="features">{{ p.features | join('\n') }}</textarea>
-        <label>Variantlar (vergul bilan)</label>
+        <label data-adm="lbl_variants">Variantlar (vergul bilan)</label>
         <input type="text" name="variants" value="{{ p.variants | join(', ') }}" />
-        <label>Batafsil sarlavha</label>
+        <label data-adm="lbl_det_title">Batafsil sarlavha</label>
         <input type="text" name="details_title" value="{{ p.details_title }}" />
-        <label>Batafsil matn</label>
+        <label data-adm="lbl_det_body">Batafsil matn</label>
         <textarea name="details">{{ p.details }}</textarea>
-        <button type="submit" class="btn">Saqlash</button>
+        <button type="submit" class="btn" data-adm="btn_save">Saqlash</button>
       </form>
       <form method="POST" style="display:inline;">
         <input type="hidden" name="action" value="delete_product" />
         <input type="hidden" name="pid" value="{{ p.id }}" />
-        <button type="submit" class="btn btn-red" onclick="return confirm('O‘chirishni tasdiqlaysizmi?')">O‘chirish</button>
+        <button type="submit" class="btn btn-red" data-adm="btn_delete">O‘chirish</button>
       </form>
     </div>
     {% endfor %}
   </div>
 
   <div class="box">
-    <h3>💬 Yangi mijoz fikri qo‘shish</h3>
+    <h3 data-adm="sec_add_rev">💬 Yangi mijoz fikri qo‘shish</h3>
     <form method="POST">
       <input type="hidden" name="action" value="add_review" />
       <div class="grid2">
-        <div><label>Mijoz ismi</label><input type="text" name="author" placeholder="Masalan: Sardorbek" required /></div>
-        <div><label>Shahar / Hudud (ixtiyoriy)</label><input type="text" name="location" placeholder="Toshkent" /></div>
+        <div><label data-adm="lbl_author">Mijoz ismi</label><input type="text" name="author" required /></div>
+        <div><label data-adm="lbl_loc">Shahar / Hudud (ixtiyoriy)</label><input type="text" name="location" /></div>
       </div>
       <div class="grid2">
-        <div><label>Qaysi mahsulot haqida (ixtiyoriy)</label><input type="text" name="product_name" placeholder="Eshell Mahsisi" /></div>
+        <div><label data-adm="lbl_prod_ref">Qaysi mahsulot haqida (ixtiyoriy)</label><input type="text" name="product_name" /></div>
         <div>
-          <label>Baho (yulduz)</label>
+          <label data-adm="lbl_rating">Baho (yulduz)</label>
           <select name="rating">
             <option value="5" selected>★★★★★ (5)</option>
             <option value="4">★★★★☆ (4)</option>
@@ -152,35 +159,35 @@
           </select>
         </div>
       </div>
-      <label>Mijoz fikri</label>
-      <textarea name="comment" placeholder="Mijozning fikrini yozing..." required></textarea>
-      <button type="submit" class="btn btn-green">+ Fikr qo‘shish</button>
+      <label data-adm="lbl_comment">Mijoz fikri</label>
+      <textarea name="comment" required></textarea>
+      <button type="submit" class="btn btn-green" data-adm="btn_add_rev">+ Fikr qo‘shish</button>
     </form>
   </div>
 
   <div class="box">
-    <h3>🗣️ Mavjud mijozlar fikrlari ({{ reviews|length }} ta)</h3>
+    <h3>🗣️ <span data-adm="sec_revs">Mavjud mijozlar fikrlari</span> ({{ reviews|length }})</h3>
     {% for r in reviews %}
     <div class="prod-item">
       <div>
         <strong>{{ r.author }}</strong>
         {% if r.approved is defined and r.approved %}
-          <span class="status-pill status-ok">Saytda ko‘rinmoqda</span>
+          <span class="status-pill status-ok" data-adm="st_ok">Saytda ko‘rinmoqda</span>
         {% else %}
-          <span class="status-pill status-wait">Tasdiq kutmoqda</span>
+          <span class="status-pill status-wait" data-adm="st_wait">Tasdiq kutmoqda</span>
         {% endif %}
       </div>
       <form method="POST">
         <input type="hidden" name="action" value="edit_review" />
         <input type="hidden" name="rid" value="{{ r.id }}" />
         <div class="grid2">
-          <div><label>Mijoz ismi</label><input type="text" name="author" value="{{ r.author }}" required /></div>
-          <div><label>Shahar / Hudud</label><input type="text" name="location" value="{{ r.location }}" /></div>
+          <div><label data-adm="lbl_author">Mijoz ismi</label><input type="text" name="author" value="{{ r.author }}" required /></div>
+          <div><label data-adm="lbl_loc">Shahar / Hudud</label><input type="text" name="location" value="{{ r.location }}" /></div>
         </div>
         <div class="grid2">
-          <div><label>Mahsulot nomi</label><input type="text" name="product_name" value="{{ r.product_name }}" /></div>
+          <div><label data-adm="lbl_prod_ref">Mahsulot nomi</label><input type="text" name="product_name" value="{{ r.product_name }}" /></div>
           <div>
-            <label>Baho</label>
+            <label data-adm="lbl_rating">Baho</label>
             <select name="rating">
               {% for s in [5, 4, 3, 2, 1] %}
                 <option value="{{ s }}" {% if (r.rating or 5) == s %}selected{% endif %}>{{ "★" * s }}{{ "☆" * (5 - s) }} ({{ s }})</option>
@@ -188,22 +195,76 @@
             </select>
           </div>
         </div>
-        <label>Fikr matni</label>
+        <label data-adm="lbl_comment">Fikr matni</label>
         <textarea name="comment" required>{{ r.comment }}</textarea>
         <label style="margin-top:10px;">
           <input type="checkbox" name="approved" {% if r.approved is not defined or r.approved %}checked{% endif %} />
-          Saytda ko‘rsatish (tasdiqlangan)
+          <span data-adm="lbl_approve">Saytda ko‘rsatish (tasdiqlangan)</span>
         </label>
-        <button type="submit" class="btn">Saqlash</button>
+        <button type="submit" class="btn" data-adm="btn_save">Saqlash</button>
       </form>
       <form method="POST" style="display:inline;">
         <input type="hidden" name="action" value="delete_review" />
         <input type="hidden" name="rid" value="{{ r.id }}" />
-        <button type="submit" class="btn btn-red" onclick="return confirm('Fikrni o‘chirishni tasdiqlaysizmi?')">O‘chirish</button>
+        <button type="submit" class="btn btn-red" data-adm="btn_delete">O‘chirish</button>
       </form>
     </div>
     {% endfor %}
   </div>
 </div>
+
+<script>
+  const ADM_I18N = {
+    uz: {
+      view_site: "← Saytni ko‘rish", logout: "Chiqish",
+      sec_settings: "⚙️ Sayt va to‘lov sozlamalari", lbl_site_title: "Sayt nomi", lbl_card: "Karta raqami",
+      lbl_subtitle: "Qisqa tavsif", lbl_owner: "Karta egasi", lbl_tg: "Telegram username (@ siz)",
+      lbl_phone_tel: "Telefon (tel: uchun)", lbl_phone_disp: "Telefon (ko‘rinadigan)",
+      btn_save_settings: "Sozlamalarni saqlash", sec_add_prod: "➕ Yangi mahsulot qo‘shish",
+      lbl_name: "Nomi", lbl_img: "Rasm manzili (masalan: /static/mahsi.jpg)",
+      lbl_video: "Instagram test video havolasi", lbl_price: "Narxi (so‘m)",
+      lbl_old_price: "Eski narx", lbl_disc: "Chegirma (%)",
+      lbl_features: "Afzalliklar (har biri yangi qatordan)", lbl_variants: "Variantlar (vergul bilan)",
+      lbl_det_title: "Batafsil ma’lumot sarlavhasi", lbl_det_body: "Batafsil matn",
+      btn_add: "+ Qo‘shish", sec_products: "Mavjud mahsulotlar", btn_save: "Saqlash", btn_delete: "O‘chirish",
+      sec_add_rev: "💬 Yangi mijoz fikri qo‘shish", lbl_author: "Mijoz ismi", lbl_loc: "Shahar / Hudud",
+      lbl_prod_ref: "Qaysi mahsulot haqida", lbl_rating: "Baho (yulduz)", lbl_comment: "Mijoz fikri",
+      btn_add_rev: "+ Fikr qo‘shish", sec_revs: "Mavjud mijozlar fikrlari",
+      st_ok: "Saytda ko‘rinmoqda", st_wait: "Tasdiq kutmoqda", lbl_approve: "Saytda ko‘rsatish (tasdiqlangan)"
+    },
+    ru: {
+      view_site: "← На сайт", logout: "Выйти",
+      sec_settings: "⚙️ Настройки сайта и оплаты", lbl_site_title: "Название сайта", lbl_card: "Номер карты",
+      lbl_subtitle: "Краткое описание", lbl_owner: "Владелец карты", lbl_tg: "Telegram username (без @)",
+      lbl_phone_tel: "Телефон (для tel:)", lbl_phone_disp: "Телефон (отображаемый)",
+      btn_save_settings: "Сохранить настройки", sec_add_prod: "➕ Добавить товар",
+      lbl_name: "Название", lbl_img: "Ссылка на фото (например: /static/mahsi.jpg)",
+      lbl_video: "Ссылка на тест-видео в Instagram", lbl_price: "Цена (сум)",
+      lbl_old_price: "Старая цена", lbl_disc: "Скидка (%)",
+      lbl_features: "Преимущества (каждое с новой строки)", lbl_variants: "Варианты (через запятую)",
+      lbl_det_title: "Заголовок подробностей", lbl_det_body: "Подробное описание",
+      btn_add: "+ Добавить", sec_products: "Существующие товары", btn_save: "Сохранить", btn_delete: "Удалить",
+      sec_add_rev: "💬 Добавить отзыв клиента", lbl_author: "Имя клиента", lbl_loc: "Город / Регион",
+      lbl_prod_ref: "О каком товаре", lbl_rating: "Оценка (звёзды)", lbl_comment: "Текст отзыва",
+      btn_add_rev: "+ Добавить отзыв", sec_revs: "Существующие отзывы",
+      st_ok: "Виден на сайте", st_wait: "Ожидает проверки", lbl_approve: "Показывать на сайте (одобрен)"
+    }
+  };
+
+  function setAdminLang(lang) {
+    const l = (lang === "ru") ? "ru" : "uz";
+    localStorage.setItem("hadiya_lang", l);
+    document.getElementById("admin-html-root").setAttribute("lang", l);
+    document.getElementById("adm-btn-uz").classList.toggle("active", l === "uz");
+    document.getElementById("adm-btn-ru").classList.toggle("active", l === "ru");
+    const dict = ADM_I18N[l];
+    document.querySelectorAll("[data-adm]").forEach(el => {
+      const k = el.getAttribute("data-adm");
+      if (dict[k]) el.textContent = dict[k];
+    });
+  }
+
+  setAdminLang(localStorage.getItem("hadiya_lang") || "uz");
+</script>
 </body>
 </html>

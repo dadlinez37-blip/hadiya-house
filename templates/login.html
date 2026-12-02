@@ -1,56 +1,61 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" id="login-html-root">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Kirish — Hadiya House</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f4f1ea; display: flex; align-items: center; justify-content: center;
-      min-height: 100vh; margin: 0; padding: 16px;
-    }
-    .login-card {
-      background: #fff; padding: 28px 24px; border-radius: 18px; width: 100%; max-width: 360px;
-      box-shadow: 0 8px 24px rgba(60, 40, 20, 0.08); border: 1px solid #e5dec9;
-    }
-    h2 { text-align: center; color: #5c4028; margin-bottom: 6px; font-size: 20px; }
-    p { text-align: center; color: #6e655f; font-size: 13px; margin-bottom: 20px; }
-    label { display: block; font-size: 12.5px; font-weight: 700; color: #5c4028; margin-bottom: 5px; }
-    input {
-      width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1.5px solid #d8ceb8;
-      border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none;
-    }
-    input:focus { border-color: #b88946; }
-    button {
-      width: 100%; padding: 12px; background: #5c4028; color: #fff; border: none;
-      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    button:hover { background: #47301d; }
-    .error {
-      background: #fde8e8; color: #c0392b; padding: 9px; border-radius: 8px;
-      font-size: 13px; text-align: center; margin-bottom: 14px; font-weight: 600;
-    }
-    .back-link {
-      display: block; text-align: center; margin-top: 16px;
-      color: #6e655f; font-size: 13px; text-decoration: none;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f1ea; color: #1f1b18; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .box { background: #fff; border: 1px solid #e5dec9; border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h2 { font-size: 18px; color: #5c4028; margin: 0; }
+    .lang-switch { display: inline-flex; background: #f4f1ea; border-radius: 10px; padding: 2px; gap: 2px; border: 1px solid #d8ceb8; }
+    .lang-btn { border: none; background: transparent; color: #5c4028; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .lang-btn.active { background: #5c4028; color: #fff; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #5c4028; margin: 10px 0 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #d8ceb8; border-radius: 10px; font-size: 14px; }
+    .btn { width: 100%; background: #5c4028; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 14px; }
+    .err { background: #f8d7da; color: #842029; padding: 9px 12px; border-radius: 9px; font-size: 13px; margin-bottom: 10px; }
+    .back { display: block; text-align: center; margin-top: 12px; font-size: 13px; color: #5c4028; text-decoration: none; }
   </style>
 </head>
 <body>
-  <form class="login-card" method="POST">
-    <h2>HADIYA HOUSE</h2>
-    <p>Admin boshqaruv paneliga kirish</p>
-    {% if error %}<div class="error">{{ error }}</div>{% endif %}
-
-    <label>Login</label>
-    <input type="text" name="username" placeholder="Masalan: admin yoki menejer" required />
-
-    <label>Parol</label>
-    <input type="password" name="password" placeholder="••••••••" required />
-
-    <button type="submit">Kirish →</button>
-    <a href="/" class="back-link">← Xaridorlar katalogiga qaytish</a>
+<div class="box">
+  <div class="top">
+    <h2 data-lg="title">🔐 Admin kirish</h2>
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" id="lg-btn-uz" onclick="setLoginLang('uz')">UZ</button>
+      <button type="button" class="lang-btn" id="lg-btn-ru" onclick="setLoginLang('ru')">RU</button>
+    </div>
+  </div>
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <label data-lg="user_lbl">Login</label>
+    <input type="text" name="username" required />
+    <label data-lg="pass_lbl">Parol</label>
+    <input type="password" name="password" required />
+    <button type="submit" class="btn" data-lg="btn_login">Kirish</button>
   </form>
+  <a class="back" href="/" data-lg="back_home">← Saytga qaytish</a>
+</div>
+<script>
+  const LG_I18N = {
+    uz: { title: "🔐 Admin kirish", user_lbl: "Login", pass_lbl: "Parol", btn_login: "Kirish", back_home: "← Saytga qaytish" },
+    ru: { title: "🔐 Вход в админку", user_lbl: "Логин", pass_lbl: "Пароль", btn_login: "Войти", back_home: "← На сайт" }
+  };
+  function setLoginLang(lang) {
+    const l = (lang === "ru") ? "ru" : "uz";
+    localStorage.setItem("hadiya_lang", l);
+    document.getElementById("login-html-root").setAttribute("lang", l);
+    document.getElementById("lg-btn-uz").classList.toggle("active", l === "uz");
+    document.getElementById("lg-btn-ru").classList.toggle("active", l === "ru");
+    const dict = LG_I18N[l];
+    document.querySelectorAll("[data-lg]").forEach(el => {
+      const k = el.getAttribute("data-lg");
+      if (dict[k]) el.textContent = dict[k];
+    });
+  }
+  setLoginLang(localStorage.getItem("hadiya_lang") || "uz");
+</script>
 </body>
 </html>
