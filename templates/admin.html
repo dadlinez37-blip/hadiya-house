@@ -17,12 +17,16 @@
     .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
     label { display: block; font-size: 12px; font-weight: 700; color: #5c4028; margin: 8px 0 4px; }
-    input, textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1.5px solid #d8ceb8; border-radius: 9px; font-size: 13.5px; }
+    input, textarea, select { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1.5px solid #d8ceb8; border-radius: 9px; font-size: 13.5px; background: #fff; }
+    input[type="checkbox"] { width: auto; margin-right: 6px; }
     textarea { min-height: 75px; }
     .btn { background: #5c4028; color: #fff; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 700; cursor: pointer; margin-top: 12px; }
     .btn-green { background: #1e7e48; }
     .btn-red { background: #c0392b; }
     .prod-item { border: 1px solid #e5dec9; border-radius: 12px; padding: 14px; margin-top: 12px; background: #fcfbf8; }
+    .status-pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; margin-left: 8px; }
+    .status-ok { background: #d4edda; color: #155724; }
+    .status-wait { background: #fff3cd; color: #856404; }
   </style>
 </head>
 <body>
@@ -122,6 +126,80 @@
         <input type="hidden" name="action" value="delete_product" />
         <input type="hidden" name="pid" value="{{ p.id }}" />
         <button type="submit" class="btn btn-red" onclick="return confirm('O‘chirishni tasdiqlaysizmi?')">O‘chirish</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="box">
+    <h3>💬 Yangi mijoz fikri qo‘shish</h3>
+    <form method="POST">
+      <input type="hidden" name="action" value="add_review" />
+      <div class="grid2">
+        <div><label>Mijoz ismi</label><input type="text" name="author" placeholder="Masalan: Sardorbek" required /></div>
+        <div><label>Shahar / Hudud (ixtiyoriy)</label><input type="text" name="location" placeholder="Toshkent" /></div>
+      </div>
+      <div class="grid2">
+        <div><label>Qaysi mahsulot haqida (ixtiyoriy)</label><input type="text" name="product_name" placeholder="Eshell Mahsisi" /></div>
+        <div>
+          <label>Baho (yulduz)</label>
+          <select name="rating">
+            <option value="5" selected>★★★★★ (5)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+          </select>
+        </div>
+      </div>
+      <label>Mijoz fikri</label>
+      <textarea name="comment" placeholder="Mijozning fikrini yozing..." required></textarea>
+      <button type="submit" class="btn btn-green">+ Fikr qo‘shish</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h3>🗣️ Mavjud mijozlar fikrlari ({{ reviews|length }} ta)</h3>
+    {% for r in reviews %}
+    <div class="prod-item">
+      <div>
+        <strong>{{ r.author }}</strong>
+        {% if r.approved is defined and r.approved %}
+          <span class="status-pill status-ok">Saytda ko‘rinmoqda</span>
+        {% else %}
+          <span class="status-pill status-wait">Tasdiq kutmoqda</span>
+        {% endif %}
+      </div>
+      <form method="POST">
+        <input type="hidden" name="action" value="edit_review" />
+        <input type="hidden" name="rid" value="{{ r.id }}" />
+        <div class="grid2">
+          <div><label>Mijoz ismi</label><input type="text" name="author" value="{{ r.author }}" required /></div>
+          <div><label>Shahar / Hudud</label><input type="text" name="location" value="{{ r.location }}" /></div>
+        </div>
+        <div class="grid2">
+          <div><label>Mahsulot nomi</label><input type="text" name="product_name" value="{{ r.product_name }}" /></div>
+          <div>
+            <label>Baho</label>
+            <select name="rating">
+              {% for s in [5, 4, 3, 2, 1] %}
+                <option value="{{ s }}" {% if (r.rating or 5) == s %}selected{% endif %}>{{ "★" * s }}{{ "☆" * (5 - s) }} ({{ s }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <label>Fikr matni</label>
+        <textarea name="comment" required>{{ r.comment }}</textarea>
+        <label style="margin-top:10px;">
+          <input type="checkbox" name="approved" {% if r.approved is not defined or r.approved %}checked{% endif %} />
+          Saytda ko‘rsatish (tasdiqlangan)
+        </label>
+        <button type="submit" class="btn">Saqlash</button>
+      </form>
+      <form method="POST" style="display:inline;">
+        <input type="hidden" name="action" value="delete_review" />
+        <input type="hidden" name="rid" value="{{ r.id }}" />
+        <button type="submit" class="btn btn-red" onclick="return confirm('Fikrni o‘chirishni tasdiqlaysizmi?')">O‘chirish</button>
       </form>
     </div>
     {% endfor %}
